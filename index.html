@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Brazil property closing costs calculator — municipal ITBI (SP/RJ/BH/DF presets), Escritura Pública, and Registro de Imóveis with SFH first-home 50% discount.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BR Property ITBI & Deed">
+  <meta property="og:description" content="Estimate municipal ITBI, Escritura Pública, and Registro de Imóveis closing costs in Brazil offline, including the SFH first-home 50% discount.">
+  <title>BR Property ITBI &amp; Deed</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">BR Property ITBI &amp; Deed</strong>
+          <span class="region-badge" data-text="regionBadge">Brazil Only · BR</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated closing costs</span>
+        <span id="closingPctPill" class="status-pill num" dir="ltr">0.0%</span>
+      </div>
+
+      <div class="hero-metric">
+        <output id="totalClosingValue" dir="ltr">R$ 0</output>
+        <span id="totalBudgetNote" class="sub-metric num"></span>
+      </div>
+
+      <div id="savingsRow" class="savings-row" hidden>
+        <span id="savingsBadge" class="savings-badge num"></span>
+      </div>
+
+      <div class="bar-wrap">
+        <svg id="costBarSvg" viewBox="0 0 600 24" role="img" aria-label="Closing cost proportion bar"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <div class="bd-head"><i class="dot dot-itbi"></i><span data-text="bdItbiLabel">Municipal ITBI</span></div>
+          <strong id="bdItbi" class="num" dir="ltr">R$ 0</strong>
+          <small id="bdItbiNote" class="muted num"></small>
+        </div>
+        <div class="bd-cell">
+          <div class="bd-head"><i class="dot dot-esc"></i><span data-text="bdEscrituraLabel">Public Deed</span></div>
+          <strong id="bdEscritura" class="num" dir="ltr">R$ 0</strong>
+          <small id="bdEscrituraNote" class="muted"></small>
+        </div>
+        <div class="bd-cell">
+          <div class="bd-head"><i class="dot dot-reg"></i><span data-text="bdRegistroLabel">Registry (RGI)</span></div>
+          <strong id="bdRegistro" class="num" dir="ltr">R$ 0</strong>
+          <small id="bdRegistroNote" class="muted"></small>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-primary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
+          <span data-text="share">Share</span>
+        </button>
+        <button id="copyBtn" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copy">Copy</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="field-head">
+          <label for="propInput" class="label" data-text="propLabel">Property value (BRL)</label>
+          <div class="pill-row">
+            <button type="button" class="pill-sm" data-prop="300000">300k</button>
+            <button type="button" class="pill-sm" data-prop="500000">500k</button>
+            <button type="button" class="pill-sm" data-prop="800000">800k</button>
+            <button type="button" class="pill-sm" data-prop="1200000">1.2M</button>
+          </div>
+        </div>
+        <div class="stepper">
+          <button id="propDown" type="button" aria-label="-25k">−25k</button>
+          <input id="propInput" type="number" inputmode="numeric" min="50000" max="10000000" step="10000" value="500000">
+          <button id="propUp" type="button" aria-label="+25k">+25k</button>
+        </div>
+        <input id="propRange" type="range" min="100000" max="3000000" step="10000" value="500000" aria-label="Property value slider">
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="cityLabel">City / ITBI preset</span>
+        <div class="city-grid" role="group">
+          <button type="button" class="seg-btn" data-city="SP">
+            <strong data-text="citySP">São Paulo (SP)</strong>
+            <small>ITBI 3%</small>
+          </button>
+          <button type="button" class="seg-btn" data-city="RJ">
+            <strong data-text="cityRJ">Rio de Janeiro (RJ)</strong>
+            <small>ITBI 3%</small>
+          </button>
+          <button type="button" class="seg-btn" data-city="BH">
+            <strong data-text="cityBH">Belo Horizonte (BH)</strong>
+            <small>ITBI 3%</small>
+          </button>
+          <button type="button" class="seg-btn" data-city="DF">
+            <strong data-text="cityDF">Brasília (DF)</strong>
+            <small>ITBI 2%</small>
+          </button>
+          <button type="button" class="seg-btn" data-city="OTHER">
+            <strong data-text="cityOTHER">Other city</strong>
+            <small>2%–3%</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="split-row">
+        <div class="field">
+          <label for="itbiRate" class="label" data-text="itbiRateLabel">ITBI rate (%)</label>
+          <div class="stepper">
+            <button id="itbiDown" type="button" aria-label="-0.5%">−0.5%</button>
+            <input id="itbiRate" type="number" inputmode="decimal" min="0" max="6" step="0.1" value="3.0">
+            <button id="itbiUp" type="button" aria-label="+0.5%">+0.5%</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="paymentLabel">Purchase method</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-pay="sfh">
+              <strong data-text="paySfh">Financed (SFH)</strong>
+              <small data-text="paySfhSub">No public deed fee</small>
+            </button>
+            <button type="button" class="mode-btn" data-pay="cash">
+              <strong data-text="payCash">Cash (À Vista)</strong>
+              <small data-text="payCashSub">Requires public deed</small>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <button id="firstHomeBtn" type="button" class="toggle-btn" aria-pressed="true">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
+          <span data-text="firstHomeBtn">1st Residential Home via SFH · −50% Registry Fee (Law 6.015/73 Art. 290)</span>
+        </button>
+        <small id="firstHomeHint" class="muted"></small>
+      </div>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="itbiBasisHeading">ITBI Calculation Basis (São Paulo SFH)</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-itbi-basis="sfh_slice" data-text="itbiBasisSlice">Apply SP 0.5% SFH slice</button>
+        <button type="button" class="rule-btn" data-itbi-basis="flat" data-text="itbiBasisFlat">Flat municipal ITBI rate</button>
+      </div>
+      <p data-text="itbiBasisNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Country &amp; Sources (2025–2026)</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="br-itbi-buy.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=br-itbi-buy&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
