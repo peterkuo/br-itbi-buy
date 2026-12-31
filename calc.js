@@ -1,163 +1,151 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.brItbiBuyCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-// Official 2025-2026 Brazil property closing cost model (BR only).
-// Reference estimates based on municipal ITBI rates, state TJSP/TJRJ/TJMG/TJDFT
-// progressive emolument brackets, and Federal Law 6.015/73 Art. 290 (50% SFH discount).
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
 
-const CITY_PRESETS = Object.freeze({
-  SP: { code: 'SP', itbiRate: 3.0, escMult: 1.00, regMult: 1.00 },
-  RJ: { code: 'RJ', itbiRate: 3.0, escMult: 1.18, regMult: 1.22 },
-  BH: { code: 'BH', itbiRate: 3.0, escMult: 1.08, regMult: 1.12 },
-  DF: { code: 'DF', itbiRate: 2.0, escMult: 0.88, regMult: 0.90 },
-  OTHER: { code: 'OTHER', itbiRate: 2.5, escMult: 1.05, regMult: 1.05 }
+  if (!CK || !DESC) {
+    throw new Error('br-itbi-buy: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
+  }
+
+  const engine = CK.createCalculatorEngine(DESC);
+
+  const LAW_META = Object.freeze({
+    ruleSetId: "br-itbi-buy-2026",
+    region: "BR",
+    taxYear: 2026,
+    effectiveFrom: "2026-01-01",
+    effectiveTo: "2026-12-31",
+    reviewDue: "2027-01-15",
+    authority: "Prefeitura de São Paulo (SF) & Prefeitura do Rio de Janeiro (SMFP)",
+    officialUrl: "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/",
+    currency: "BRL",
+    timeZone: "America/Sao_Paulo"
+  });
+
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'br-itbi-buy-state-v2',
+    mirrorV2: 'br-itbi-buy-mirror-v2',
+    optIn: 'br-itbi-buy-optin-v2',
+    optInGen: 'br-itbi-buy-optingen-v2',
+    lang: 'br-itbi-buy-lang-v1'
+  });
+
+  const DEFAULTS = Object.freeze({
+  "city": "SP",
+  "salePriceBrl": "500000.00",
+  "municipalRefValueBrl": "450000.00",
+  "sfhFinancedBrl": "0.00"
 });
 
-// Sao Paulo 2025-2026 SFH reduced ITBI slice ceilings (Prefeitura de SP)
-const SP_SFH_PROPERTY_CEILING = 725808;
-const SP_SFH_FINANCED_CAP = 120968;
-const SP_SFH_REDUCED_RATE = 0.005; // 0.5%
+  const PRESETS = Object.freeze({
+  "spCash500k": {
+    "city": "SP",
+    "salePriceBrl": "500000.00",
+    "municipalRefValueBrl": "450000.00",
+    "sfhFinancedBrl": "0.00"
+  },
+  "spSfh500k": {
+    "city": "SP",
+    "salePriceBrl": "500000.00",
+    "municipalRefValueBrl": "450000.00",
+    "sfhFinancedBrl": "300000.00"
+  },
+  "spRef600k": {
+    "city": "SP",
+    "salePriceBrl": "500000.00",
+    "municipalRefValueBrl": "600000.00",
+    "sfhFinancedBrl": "0.00"
+  },
+  "rjFlat600k": {
+    "city": "RJ",
+    "salePriceBrl": "600000.00",
+    "municipalRefValueBrl": "550000.00",
+    "sfhFinancedBrl": "300000.00"
+  }
+});
 
-// Progressive benchmark brackets anchored to TJSP Lei 11.331/2002 (2025-2026 UFESP + repasses + ISS)
-// Format: [propertyValueBRL, escrituraBRL, registroSingleActBRL]
-const BRACKET_ANCHORS = [
-  [0, 1250, 950],
-  [100000, 2350, 1650],
-  [200000, 3350, 2300],
-  [300000, 4160, 2850],
-  [500000, 5650, 3600],
-  [800000, 6250, 3700],
-  [1200000, 7450, 4400],
-  [2000000, 9100, 5450],
-  [3000000, 10800, 6400],
-  [5000000, 13400, 7900],
-  [10000000, 16800, 9800]
-];
+  const DEFAULT_EVAL_DATE = '2026-06-01';
 
-function clamp(n, min, max) {
-  return Math.min(max, Math.max(min, n));
-}
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
+  }
 
-function interpolateBracket(value, index) {
-  const v = clamp(Number(value) || 0, 0, 20000000);
-  for (let i = 1; i < BRACKET_ANCHORS.length; i++) {
-    const [v0, e0, r0] = BRACKET_ANCHORS[i - 1];
-    const [v1, e1, r1] = BRACKET_ANCHORS[i];
-    if (v <= v1) {
-      const t = (v - v0) / (v1 - v0);
-      const y0 = index === 1 ? e0 : r0;
-      const y1 = index === 1 ? e1 : r1;
-      return y0 + t * (y1 - y0);
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
     }
+    return v;
   }
-  const last = BRACKET_ANCHORS[BRACKET_ANCHORS.length - 1];
-  const base = index === 1 ? last[1] : last[2];
-  return base + (v - last[0]) * 0.0004;
-}
 
-function normalizeConfig(raw = {}) {
-  const city = Object.hasOwn(CITY_PRESETS, raw.city) ? raw.city : 'SP';
-  const presetRate = CITY_PRESETS[city].itbiRate;
-  const rawProp = Number(raw.propertyValue);
-  const propertyValue = Number.isFinite(rawProp)
-    ? Math.round(clamp(rawProp, 50000, 10000000))
-    : 500000;
-  const rawRate = Number(raw.itbiRate);
-  const itbiRate = Number.isFinite(rawRate)
-    ? Math.round(clamp(rawRate, 0, 6) * 10) / 10
-    : presetRate;
-  const paymentMode = raw.paymentMode === 'cash' ? 'cash' : 'sfh';
-  const firstHomeSfh = typeof raw.firstHomeSfh === 'boolean' ? raw.firstHomeSfh : true;
-  const rawFin = Number(raw.financedPct);
-  const financedPct = Number.isFinite(rawFin) ? Math.round(clamp(rawFin, 10, 90)) : 80;
-  const itbiBasis = raw.itbiBasis === 'flat' ? 'flat' : 'sfh_slice';
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
 
-  return {
-    schemaVersion: 1,
-    propertyValue,
-    city,
-    itbiRate,
-    paymentMode,
-    firstHomeSfh,
-    financedPct,
-    itbiBasis
-  };
-}
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
+    }
 
-function calculateClosingCosts(rawConfig = {}) {
-  const config = normalizeConfig(rawConfig);
-  const preset = CITY_PRESETS[config.city];
-  const { propertyValue, itbiRate, paymentMode, firstHomeSfh, financedPct, itbiBasis } = config;
-
-  // 1. Municipal ITBI
-  const baseRate = itbiRate / 100;
-  let itbi = propertyValue * baseRate;
-  let spSliceSavings = 0;
-  let spSliceApplied = false;
-
-  if (
-    itbiBasis === 'sfh_slice' &&
-    config.city === 'SP' &&
-    paymentMode === 'sfh' &&
-    propertyValue <= SP_SFH_PROPERTY_CEILING &&
-    baseRate > SP_SFH_REDUCED_RATE
-  ) {
-    const financedAmt = propertyValue * (financedPct / 100);
-    const reducedBase = Math.min(financedAmt, SP_SFH_FINANCED_CAP);
-    const reducedItbi = reducedBase * SP_SFH_REDUCED_RATE + (propertyValue - reducedBase) * baseRate;
-    spSliceSavings = Math.max(0, itbi - reducedItbi);
-    itbi = reducedItbi;
-    spSliceApplied = spSliceSavings > 0;
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
+    };
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
+    }
+    return out;
   }
-  itbi = Math.round(itbi);
-  spSliceSavings = Math.round(spSliceSavings);
 
-  // 2. Escritura Publica (bank contract has legal force of deed under SFH)
-  const escrituraBenchmark = Math.round(interpolateBracket(propertyValue, 1) * preset.escMult);
-  const escritura = paymentMode === 'sfh' ? 0 : escrituraBenchmark;
-  const escrituraSaved = paymentMode === 'sfh' ? escrituraBenchmark : 0;
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
+  }
 
-  // 3. Registro de Imoveis (RGI) + Alienacao Fiduciaria when financed
-  const baseRegistro = interpolateBracket(propertyValue, 2) * preset.regMult;
-  const registroBeforeDiscount = Math.round(baseRegistro * (paymentMode === 'sfh' ? 1.25 : 1.0));
-  const sfhArt290Applied = paymentMode === 'sfh' && firstHomeSfh;
-  const sfhArt290Savings = sfhArt290Applied ? Math.round(registroBeforeDiscount * 0.5) : 0;
-  const registro = registroBeforeDiscount - sfhArt290Savings;
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
 
-  const totalClosing = itbi + escritura + registro;
-  const closingPct = propertyValue > 0 ? (totalClosing / propertyValue) * 100 : 0;
-  const effectiveItbiPct = propertyValue > 0 ? (itbi / propertyValue) * 100 : 0;
-  const totalBudget = propertyValue + totalClosing;
-  const totalSaved = spSliceSavings + escrituraSaved + sfhArt290Savings;
-
-  // Comparison baseline: Cash purchase with no discounts
-  const cashTotalComparison = Math.round(propertyValue * baseRate) + escrituraBenchmark + Math.round(baseRegistro);
-
-  return {
-    config,
-    itbi,
-    effectiveItbiPct,
-    spSliceApplied,
-    spSliceSavings,
-    escritura,
-    escrituraSaved,
-    registroBeforeDiscount,
-    registro,
-    sfhArt290Applied,
-    sfhArt290Savings,
-    totalClosing,
-    closingPct,
-    totalBudget,
-    totalSaved,
-    cashTotalComparison
-  };
-}
-
-if (typeof module !== 'undefined') {
-  module.exports = {
-    CITY_PRESETS,
-    SP_SFH_PROPERTY_CEILING,
-    SP_SFH_FINANCED_CAP,
-    normalizeConfig,
-    calculateClosingCosts
-  };
-}
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeBrItbiBuy: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});

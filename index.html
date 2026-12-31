@@ -1,236 +1,212 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-BR" data-region="BR">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="Brazil property closing costs calculator — municipal ITBI (SP/RJ/BH/DF presets), Escritura Pública, and Registro de Imóveis with SFH first-home 50% discount.">
+  <meta name="theme-color" content="#0f5c3a">
+  <meta name="description" content="Brazil 2026 municipal ITBI property transfer tax calculator for São Paulo (3% standard &amp; 0.5% SFH reduced rate up to R$120,968 for properties &lt;= R$725,808) and Rio de Janeiro (flat 3%), with Valor Venal de Referência max-base guard and exact centavo precision.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="BR Property ITBI & Deed">
-  <meta property="og:description" content="Estimate municipal ITBI, Escritura Pública, and Registro de Imóveis closing costs in Brazil offline, including the SFH first-home 50% discount.">
-  <title>BR Property ITBI &amp; Deed</title>
+  <meta property="og:title" content="Calculadora ITBI Brasil 2026 (SP &amp; RJ · Valor Venal e SFH)">
+  <meta property="og:description" content="Offline 2026 Brazil ITBI calculator for São Paulo and Rio de Janeiro with Valor Venal de Referência max-base guard, SFH 0.5% reduced tier, and centavo precision.">
+  <title>Calculadora ITBI Brasil 2026 (SP &amp; RJ · Valor Venal e SFH)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
-  <script defer src="./versions.js"></script>
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Ir para a calculadora</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">BR Property ITBI &amp; Deed</strong>
-          <span class="region-badge" data-text="regionBadge">Brazil Only · BR</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M5 12l7-6 7 6M7 11v7h10v-7M10 18v-4h4v4" fill="none"></path>
+          </svg>
+          <strong data-text="appName">ITBI Brasil 2026</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">SP &amp; RJ · Alíquota 3% · Base máx. (Venda / Valor Venal) · SP SFH 0,5%</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Idioma</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="pt-BR" selected>Português (BR)</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="br-itbi-buy-offline.html" data-text="offlineSave" data-title="offlineTitle">Versão offline</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Sobre</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Estimated closing costs</span>
-        <span id="closingPctPill" class="status-pill num" dir="ltr">0.0%</span>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">ITBI 2026: Base = máx(Venda, Valor Venal) · 3% Geral · SP SFH 0,5% até R$ 120.968 (imóvel ≤ R$ 725.808)</span>
+    </div>
 
-      <div class="hero-metric">
-        <output id="totalClosingValue" dir="ltr">R$ 0</output>
-        <span id="totalBudgetNote" class="sub-metric num"></span>
-      </div>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-      <div id="savingsRow" class="savings-row" hidden>
-        <span id="savingsBadge" class="savings-badge num"></span>
-      </div>
-
-      <div class="bar-wrap">
-        <svg id="costBarSvg" viewBox="0 0 600 24" role="img" aria-label="Closing cost proportion bar"></svg>
-      </div>
-
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <div class="bd-head"><i class="dot dot-itbi"></i><span data-text="bdItbiLabel">Municipal ITBI</span></div>
-          <strong id="bdItbi" class="num" dir="ltr">R$ 0</strong>
-          <small id="bdItbiNote" class="muted num"></small>
-        </div>
-        <div class="bd-cell">
-          <div class="bd-head"><i class="dot dot-esc"></i><span data-text="bdEscrituraLabel">Public Deed</span></div>
-          <strong id="bdEscritura" class="num" dir="ltr">R$ 0</strong>
-          <small id="bdEscrituraNote" class="muted"></small>
-        </div>
-        <div class="bd-cell">
-          <div class="bd-head"><i class="dot dot-reg"></i><span data-text="bdRegistroLabel">Registry (RGI)</span></div>
-          <strong id="bdRegistro" class="num" dir="ltr">R$ 0</strong>
-          <small id="bdRegistroNote" class="muted"></small>
-        </div>
-      </div>
-
-      <div class="action-row">
-        <button id="shareBtn" type="button" class="btn-primary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/></svg>
-          <span data-text="share">Share</span>
-        </button>
-        <button id="copyBtn" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copy">Copy</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    <section class="mobile-summary-strip" aria-label="ITBI Summary">
+      <div class="ms-item"><span data-text="msItbi">ITBI</span><strong id="msItbiVal">R$ 15.000,00</strong></div>
+      <div class="ms-item"><span data-text="msBase">Base</span><strong id="msBaseVal">R$ 500.000,00</strong></div>
+      <div class="ms-item"><span data-text="msRate">Efetiva</span><strong id="msRateVal">3,00%</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <div class="field-head">
-          <label for="propInput" class="label" data-text="propLabel">Property value (BRL)</label>
-          <div class="pill-row">
-            <button type="button" class="pill-sm" data-prop="300000">300k</button>
-            <button type="button" class="pill-sm" data-prop="500000">500k</button>
-            <button type="button" class="pill-sm" data-prop="800000">800k</button>
-            <button type="button" class="pill-sm" data-prop="1200000">1.2M</button>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Dados da Transação Imobiliária (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Restaurar</button>
+        </div>
+
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="spCash500k" data-text="presetSpCash">SP À Vista · 500k</button>
+          <button type="button" class="chip" data-preset="spSfh500k" data-text="presetSpSfh">SP SFH · 500k</button>
+          <button type="button" class="chip" data-preset="spRef600k" data-text="presetSpRef">SP Venal · 600k</button>
+          <button type="button" class="chip" data-preset="rjFlat600k" data-text="presetRjFlat">RJ · 600k</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field field-wide">
+            <label for="city" data-text="lblCity">Município (Regra ITBI 2026)</label>
+            <select id="city" name="city">
+              <option value="SP" data-text="optCitySp">São Paulo (SP) · 3% / SFH 0,5%</option>
+              <option value="RJ" data-text="optCityRj">Rio de Janeiro (RJ) · 3% fixo</option>
+            </select>
+            <small class="hint" data-text="hintCity">São Paulo oferece 0,5% sobre parcela SFH até R$ 120.968 (imóvel ≤ R$ 725.808). Rio aplica 3% fixo.</small>
           </div>
-        </div>
-        <div class="stepper">
-          <button id="propDown" type="button" aria-label="-25k">−25k</button>
-          <input id="propInput" type="number" inputmode="numeric" min="50000" max="10000000" step="10000" value="500000">
-          <button id="propUp" type="button" aria-label="+25k">+25k</button>
-        </div>
-        <input id="propRange" type="range" min="100000" max="3000000" step="10000" value="500000" aria-label="Property value slider">
-      </div>
-
-      <div class="field">
-        <span class="label" data-text="cityLabel">City / ITBI preset</span>
-        <div class="city-grid" role="group">
-          <button type="button" class="seg-btn" data-city="SP">
-            <strong data-text="citySP">São Paulo (SP)</strong>
-            <small>ITBI 3%</small>
-          </button>
-          <button type="button" class="seg-btn" data-city="RJ">
-            <strong data-text="cityRJ">Rio de Janeiro (RJ)</strong>
-            <small>ITBI 3%</small>
-          </button>
-          <button type="button" class="seg-btn" data-city="BH">
-            <strong data-text="cityBH">Belo Horizonte (BH)</strong>
-            <small>ITBI 3%</small>
-          </button>
-          <button type="button" class="seg-btn" data-city="DF">
-            <strong data-text="cityDF">Brasília (DF)</strong>
-            <small>ITBI 2%</small>
-          </button>
-          <button type="button" class="seg-btn" data-city="OTHER">
-            <strong data-text="cityOTHER">Other city</strong>
-            <small>2%–3%</small>
-          </button>
-        </div>
-      </div>
-
-      <div class="split-row">
-        <div class="field">
-          <label for="itbiRate" class="label" data-text="itbiRateLabel">ITBI rate (%)</label>
-          <div class="stepper">
-            <button id="itbiDown" type="button" aria-label="-0.5%">−0.5%</button>
-            <input id="itbiRate" type="number" inputmode="decimal" min="0" max="6" step="0.1" value="3.0">
-            <button id="itbiUp" type="button" aria-label="+0.5%">+0.5%</button>
+          <div class="field field-wide">
+            <label for="salePriceBrl" data-text="lblSalePrice">Valor da Compra e Venda (BRL)</label>
+            <input id="salePriceBrl" name="salePriceBrl" type="text" inputmode="decimal" autocomplete="off" value="500000.00">
+            <small class="hint" data-text="hintSalePrice">Preço contratual do imóvel em reais (0.01–100000000.00, sem separador de milhar).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="municipalRefValueBrl" data-text="lblMunicipalRef">Valor Venal de Referência (BRL)</label>
+            <input id="municipalRefValueBrl" name="municipalRefValueBrl" type="text" inputmode="decimal" autocomplete="off" value="450000.00">
+            <small class="hint" data-text="hintMunicipalRef">Avaliação da prefeitura (0.00–100000000.00). A base do ITBI é o maior entre venda e valor venal.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="sfhFinancedBrl" data-text="lblSfhFinanced">Valor Financiado pelo SFH (BRL)</label>
+            <input id="sfhFinancedBrl" name="sfhFinancedBrl" type="text" inputmode="decimal" autocomplete="off" value="0.00">
+            <small class="hint" data-text="hintSfhFinanced">Informe 0.00 para compra à vista ou SFI. Em SP, parcela até R$ 120.968 paga 0,5% se base ≤ R$ 725.808.</small>
           </div>
         </div>
 
-        <div class="field">
-          <span class="label" data-text="paymentLabel">Purchase method</span>
-          <div class="mode-row" role="group">
-            <button type="button" class="mode-btn" data-pay="sfh">
-              <strong data-text="paySfh">Financed (SFH)</strong>
-              <small data-text="paySfhSub">No public deed fee</small>
-            </button>
-            <button type="button" class="mode-btn" data-pay="cash">
-              <strong data-text="payCash">Cash (À Vista)</strong>
-              <small data-text="payCashSub">Requires public deed</small>
-            </button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Salvar neste navegador</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Limpar dados salvos</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">Confirmar limpeza?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancelar</button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="field">
-        <button id="firstHomeBtn" type="button" class="toggle-btn" aria-pressed="true">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7"/></svg>
-          <span data-text="firstHomeBtn">1st Residential Home via SFH · −50% Registry Fee (Law 6.015/73 Art. 290)</span>
-        </button>
-        <small id="firstHomeHint" class="muted"></small>
-      </div>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Cálculo do ITBI (2026)</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copiar</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Exportar CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Compartilhar</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Imprimir A4</button>
+          </div>
+        </div>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiItbi">ITBI a Pagar</span>
+            <strong id="kpiItbiVal" class="kpi-value">R$ 15.000,00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiTaxBase">Base de Cálculo (ITBI)</span>
+            <strong id="kpiTaxBaseVal" class="kpi-value">R$ 500.000,00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiSavings">Economia SFH (SP)</span>
+            <strong id="kpiSavingsVal" class="kpi-value">R$ 0,00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiEffRate">Alíquota Efetiva</span>
+            <strong id="kpiEffRateVal" class="kpi-value">3,00%</strong>
+          </div>
+        </div>
+
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Detalhamento Legal (Centavos Exatos · 2026)</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowSalePrice">Valor da transação (contrato)</dt><dd id="rowSalePriceVal">—</dd></div>
+            <div><dt data-text="rowMunicipalRef">Valor venal de referência (prefeitura)</dt><dd id="rowMunicipalRefVal">—</dd></div>
+            <div><dt data-text="rowTaxBase">Base de cálculo (máx. entre venda e venal)</dt><dd id="rowTaxBaseVal">—</dd></div>
+            <div><dt data-text="rowReducedBase">Parcela reduzida SFH (0,5% — SP)</dt><dd id="rowReducedBaseVal">—</dd></div>
+            <div><dt data-text="rowReducedTax">ITBI da parcela reduzida (0,5%)</dt><dd id="rowReducedTaxVal">—</dd></div>
+            <div><dt data-text="rowStandardBase">Parcela geral (3,0%)</dt><dd id="rowStandardBaseVal">—</dd></div>
+            <div><dt data-text="rowStandardTax">ITBI da parcela geral (3,0%)</dt><dd id="rowStandardTaxVal">—</dd></div>
+            <div><dt data-text="rowTotalItbi">ITBI total devido (arred. centavos)</dt><dd id="rowTotalItbiVal">—</dd></div>
+            <div><dt data-text="rowSfhSavings">Economia frente à alíquota cheia de 3%</dt><dd id="rowSfhSavingsVal">—</dd></div>
+            <div><dt data-text="rowTotalOutlay">Desembolso total (preço + ITBI)</dt><dd id="rowTotalOutlayVal">—</dd></div>
+            <div><dt data-text="rowStatus">Enquadramento legal</dt><dd id="rowStatusVal">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Área de transferência bloqueada — selecione e copie o texto abaixo:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Fechar</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Fontes Oficiais (2026) &amp; Limites</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/" target="_blank" rel="noopener noreferrer">Prefeitura de São Paulo (SF) — ITBI-IV 2026: 3% Geral e 0,5% SFH até R$ 120.968 (imóvel ≤ R$ 725.808)</a></li>
+        <li><a href="https://www.rio.rj.gov.br/" target="_blank" rel="noopener noreferrer">Prefeitura do Rio de Janeiro (SMFP) — ITBI 2026: Alíquota Geral 3% sobre Valor Venal ou Transação</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <section class="help-section">
-      <h3 data-text="itbiBasisHeading">ITBI Calculation Basis (São Paulo SFH)</h3>
-      <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-itbi-basis="sfh_slice" data-text="itbiBasisSlice">Apply SP 0.5% SFH slice</button>
-        <button type="button" class="rule-btn" data-itbi-basis="flat" data-text="itbiBasisFlat">Flat municipal ITBI rate</button>
-      </div>
-      <p data-text="itbiBasisNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Country &amp; Sources (2025–2026)</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Sobre</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Fechar</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>br-itbi-buy-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="br-itbi-buy.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Atualizações automáticas online</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Verificar atualizações</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=br-itbi-buy&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

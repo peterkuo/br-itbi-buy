@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "br-itbi-buy",
+  "defaultLang": "pt-BR",
+  "accent": "#15803d",
+  "accentSoft": "#dcfce7",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "2904ec87bd14553fb62d3468e33fe431a8f74fca46cdac56feb1d97840770a23",
+    "site.js": "23e1da9f4e65d6c3448c5f9247dce7a7242de001f4345e1b3e90894a8dfee0f3",
+    "download.js": "2e45e5ec3b39febbc149c1d4674f0871fe36c75d6142add2215ba22904092e82",
+    "style.css": "e30a60cafb822cd3923031999f5610a345a5744b0c86e9e904ecee12aaac9cb3"
+  }
+}

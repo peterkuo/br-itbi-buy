@@ -1,0 +1,64 @@
+{
+  "slug": "br-itbi-buy",
+  "region": "BR",
+  "modelFamily": "M12",
+  "defaultLang": "pt-BR",
+  "themeColor": "#0f5c3a",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Brazil Property ITBI & Deed",
+  "displayNameZh": "巴西買房 ITBI 與公證登記費",
+  "shortName": "ITBI Brasil 2026",
+  "descriptionEn": "Brazil 2026 municipal ITBI property transfer tax calculator for São Paulo (3% standard & 0.5% SFH reduced rate up to R$120,968 for properties <= R$725,808) and Rio de Janeiro (flat 3%), with Valor Venal de Referência max-base guard and exact centavo precision.",
+  "langs": ["pt-BR", "en", "zh-TW"],
+  "presets": {
+    "spCash500k": {
+      "city": "SP",
+      "salePriceBrl": "500000.00",
+      "municipalRefValueBrl": "450000.00",
+      "sfhFinancedBrl": "0.00"
+    },
+    "spSfh500k": {
+      "city": "SP",
+      "salePriceBrl": "500000.00",
+      "municipalRefValueBrl": "450000.00",
+      "sfhFinancedBrl": "300000.00"
+    },
+    "spRef600k": {
+      "city": "SP",
+      "salePriceBrl": "500000.00",
+      "municipalRefValueBrl": "600000.00",
+      "sfhFinancedBrl": "0.00"
+    },
+    "rjFlat600k": {
+      "city": "RJ",
+      "salePriceBrl": "600000.00",
+      "municipalRefValueBrl": "550000.00",
+      "sfhFinancedBrl": "300000.00"
+    }
+  },
+  "directoryNames": {
+    "en": "Brazil Property ITBI & Deed",
+    "zh-TW": "巴西買房 ITBI 與公證登記費",
+    "zh-CN": "巴西购房 ITBI 与公证登记费",
+    "ja": "ブラジル不動産ITBI・登記費用計算",
+    "ko": "브라질 부동산 ITBI·등기 비용 계산기",
+    "es": "Calculadora ITBI y Escritura (Brasil)",
+    "pt": "ITBI e Escritura de Imóvel (Brasil)",
+    "fr": "Calculateur ITBI et Acte (Brésil)",
+    "de": "ITBI- & Notarkostenrechner (Brasilien)",
+    "it": "Calcolatore ITBI e Rogito (Brasile)",
+    "ru": "Калькулятор ITBI и реестра (Бразилия)",
+    "tr": "Brezilya Tapu ve ITBI Hesaplayıcı",
+    "ar": "حاسبة ضريبة ITBI والتسجيل العقاري (البرازيل)",
+    "hi": "ब्राज़ील प्रॉपर्टी ITBI व रजिस्ट्री कैलकुलेटर",
+    "bn": "ব্রাজিল প্রপার্টি ITBI ও রেজিস্ট্রি ক্যালकुलेटर",
+    "id": "Kalkulator ITBI & Akta Properti (Brasil)",
+    "vi": "Tính thuế ITBI & Công chứng nhà (Brazil)",
+    "th": "คำนวณภาษี ITBI และจดทะเบียนบ้าน (บราซิล)"
+  },
+  "lawScopeZh": "巴西 2026 市政房地產過戶稅 ITBI（聖保羅 3% 一般稅率與 SFH 0.5% 優惠上限 R$120,968／房價門檻 R$725,808、里約熱內盧單一 3%）、市政參考價（Valor Venal de Referência）取高防護與分角（centavo）精確計算之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "巴西 2026 聖保羅／里約 ITBI 過戶稅、市政參考價取高與 SFH 0.5% 優惠即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（應繳 ITBI、計稅基準、有效稅率）與完整明細",
+  "phoneReasonZh": "行動裝置快速查詢巴西 2026 聖保羅與里約 ITBI 稅額、市政參考價影響與 SFH 減免試算",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 聖保羅／里約官方 ITBI 級距、計稅基準明細與 A4 列印存檔"
+}

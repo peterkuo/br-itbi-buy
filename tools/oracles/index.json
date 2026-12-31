@@ -1,0 +1,1114 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "br-itbi-buy",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "500,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "10000000000",
+      "extra": [
+        [
+          "500000",
+          50000000
+        ],
+        [
+          "500000.00",
+          50000000
+        ],
+        [
+          "725808.00",
+          72580800
+        ],
+        [
+          "120968.00",
+          12096800
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "500000.123",
+          null
+        ]
+      ],
+      "basis": "BR-ITBI-BRL: Strict non-negative BRL money parser (0.00..100000000.00, 2 decimal places / centavos, ungrouped, unsigned)"
+    },
+    "fields": {
+      "cityField": {
+        "field": "city",
+        "outputId": "itbiBrl",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "RJ",
+          1500000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "BH",
+            null
+          ],
+          [
+            "sp",
+            null
+          ]
+        ],
+        "basis": "Municipality enum (SP or RJ)"
+      },
+      "salePriceField": {
+        "field": "salePriceBrl",
+        "outputId": "itbiBrl",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "600000.00",
+          1800000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0.00",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "100000000.01",
+            null
+          ],
+          [
+            "500,000.00",
+            null
+          ],
+          [
+            "500000.123",
+            null
+          ]
+        ],
+        "basis": "Contractual purchase price in BRL (> 0, 0.01..100000000.00, ungrouped, <=2dp)"
+      },
+      "municipalRefField": {
+        "field": "municipalRefValueBrl",
+        "outputId": "taxBaseBrl",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "600000.00",
+          60000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "100000000.01",
+            null
+          ],
+          [
+            "450,000.00",
+            null
+          ],
+          [
+            "450000.123",
+            null
+          ]
+        ],
+        "basis": "Municipal Valor Venal de Referência in BRL (>= 0, 0.00..100000000.00, ungrouped, <=2dp)"
+      },
+      "sfhFinancedField": {
+        "field": "sfhFinancedBrl",
+        "outputId": "itbiBrl",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "300000.00",
+          1197580
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "100000000.01",
+            null
+          ],
+          [
+            "300,000.00",
+            null
+          ],
+          [
+            "300000.123",
+            null
+          ]
+        ],
+        "basis": "SFH financed amount in BRL (>= 0, 0.00..100000000.00, ungrouped, <=2dp)"
+      }
+    },
+    "boundaries": {
+      "spSfhReducedLimitCliff": {
+        "field": "sfhFinancedBrl",
+        "outputId": "reducedBaseBrl",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "120967.99",
+          12096799
+        ],
+        "at": [
+          "120968.00",
+          12096800
+        ],
+        "after": [
+          "120968.01",
+          12096800
+        ],
+        "basis": "SP 2026 SFH 0.5% reduced-tier cap R$ 120,968.00 (with R$ 500,000.00 default sale price): reducedBase tracks sfhFinanced up to R$ 120,968.00 and caps at 12,096,800 centavos above it"
+      },
+      "municipalRefMaxBaseCliff": {
+        "field": "municipalRefValueBrl",
+        "outputId": "isMunicipalRefBinding",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "499999.99",
+          false
+        ],
+        "at": [
+          "500000.00",
+          false
+        ],
+        "after": [
+          "500000.01",
+          true
+        ],
+        "basis": "Valor Venal de Referência max-base guard (with R$ 500,000.00 sale price): > R$ 500,000.00 binds as ITBI tax base"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "500000.00",
+        "municipalRefValueBrl": "450000.00",
+        "sfhFinancedBrl": "0.00"
+      },
+      "expected": {
+        "taxBaseBrl": 50000000,
+        "reducedBaseBrl": 0,
+        "standardBaseBrl": 50000000,
+        "reducedTierTaxBrl": 0,
+        "standardTierTaxBrl": 1500000,
+        "itbiBrl": 1500000,
+        "flatStandardItbiBrl": 1500000,
+        "sfhSavingsBrl": 0,
+        "totalOutlayBrl": 51500000,
+        "effectiveRateBps": 300,
+        "isMunicipalRefBinding": false,
+        "isSpSfhReducedApplied": false,
+        "isOverSpSfhCap": false
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: SP Cash R$500,000, ref R$450,000 -> flat 3% = R$15,000.00 — max(500k,450k)=500k; 500,000*3%=15,000.00"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "500000.00",
+        "municipalRefValueBrl": "450000.00",
+        "sfhFinancedBrl": "300000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 50000000,
+        "reducedBaseBrl": 12096800,
+        "standardBaseBrl": 37903200,
+        "reducedTierTaxBrl": 60484,
+        "standardTierTaxBrl": 1137096,
+        "itbiBrl": 1197580,
+        "flatStandardItbiBrl": 1500000,
+        "sfhSavingsBrl": 302420,
+        "totalOutlayBrl": 51197580,
+        "effectiveRateBps": 240,
+        "isSpSfhReducedApplied": true,
+        "isOverSpSfhCap": false
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2 (T1-URGENT centavos): SP SFH R$500,000, financed R$300k -> R$11,975.80 — 120,968*0.5%=604.84 + 379,032*3%=11,370.96 = 11,975.80 (not integer 11,976)"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "800000.00",
+        "municipalRefValueBrl": "750000.00",
+        "sfhFinancedBrl": "300000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 80000000,
+        "reducedBaseBrl": 0,
+        "standardBaseBrl": 80000000,
+        "itbiBrl": 2400000,
+        "sfhSavingsBrl": 0,
+        "totalOutlayBrl": 82400000,
+        "effectiveRateBps": 300,
+        "isSpSfhReducedApplied": false,
+        "isOverSpSfhCap": true
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: SP SFH R$800,000 > R$725,808 cap -> full 3% = R$24,000.00 — 800,000>725,808 -> no 0.5% tier; 800,000*3%=24,000.00"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "RJ",
+        "salePriceBrl": "600000.00",
+        "municipalRefValueBrl": "550000.00",
+        "sfhFinancedBrl": "300000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 60000000,
+        "reducedBaseBrl": 0,
+        "standardBaseBrl": 60000000,
+        "itbiBrl": 1800000,
+        "sfhSavingsBrl": 0,
+        "totalOutlayBrl": 61800000,
+        "effectiveRateBps": 300,
+        "isSpSfhReducedApplied": false,
+        "isOverSpSfhCap": false
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: RJ R$600,000 with SFH R$300k -> flat 3% = R$18,000.00 — RJ has flat 3% regardless of SFH: 600,000*3%=18,000.00"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "500000.00",
+        "municipalRefValueBrl": "600000.00",
+        "sfhFinancedBrl": "0.00"
+      },
+      "expected": {
+        "taxBaseBrl": 60000000,
+        "itbiBrl": 1800000,
+        "totalOutlayBrl": 51800000,
+        "effectiveRateBps": 300,
+        "isMunicipalRefBinding": true,
+        "isSpSfhReducedApplied": false
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5 (T1-URGENT ref base): SP Municipal Ref R$600k > Sale R$500k -> R$18,000.00 — max(500k,600k)=600k -> 600,000*3%=18,000.00; outlay=500k+18k=518k"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "725808.00",
+        "municipalRefValueBrl": "700000.00",
+        "sfhFinancedBrl": "300000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 72580800,
+        "reducedBaseBrl": 12096800,
+        "standardBaseBrl": 60484000,
+        "reducedTierTaxBrl": 60484,
+        "standardTierTaxBrl": 1814520,
+        "itbiBrl": 1875004,
+        "flatStandardItbiBrl": 2177424,
+        "sfhSavingsBrl": 302420,
+        "isSpSfhReducedApplied": true,
+        "isOverSpSfhCap": false
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "Boundary: SP SFH at exact R$725,808.00 cap -> eligible (R$18,750.04) — 120,968*0.5%=604.84 + 604,840*3%=18,145.20 = 18,750.04"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "725808.01",
+        "municipalRefValueBrl": "700000.00",
+        "sfhFinancedBrl": "300000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 72580801,
+        "reducedBaseBrl": 0,
+        "standardBaseBrl": 72580801,
+        "itbiBrl": 2177424,
+        "sfhSavingsBrl": 0,
+        "isSpSfhReducedApplied": false,
+        "isOverSpSfhCap": true
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "Boundary: SP SFH 1 centavo over cap R$725,808.01 -> ineligible (flat 3% = R$21,774.24) — 725,808.01>725,808 -> 72580801*300/10000=2177424.03->2177424"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "725807.99",
+        "municipalRefValueBrl": "700000.00",
+        "sfhFinancedBrl": "300000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 72580799,
+        "reducedBaseBrl": 12096800,
+        "standardBaseBrl": 60483999,
+        "itbiBrl": 1875004,
+        "isSpSfhReducedApplied": true,
+        "isOverSpSfhCap": false
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "Boundary: SP SFH 1 centavo below cap R$725,807.99 -> eligible (R$18,750.04) — (12096800*50+60483999*300)/10000=1875003.97->1875004"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "700000.00",
+        "municipalRefValueBrl": "730000.00",
+        "sfhFinancedBrl": "300000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 73000000,
+        "reducedBaseBrl": 0,
+        "itbiBrl": 2190000,
+        "sfhSavingsBrl": 0,
+        "isMunicipalRefBinding": true,
+        "isSpSfhReducedApplied": false,
+        "isOverSpSfhCap": true
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "SP Municipal Ref R$730k pushes R$700k sale over R$725,808 cap -> flat 3% = R$21,900.00 — taxBase=730k>725,808 disqualifies SFH tier -> 730k*3%=21,900"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "500000.00",
+        "municipalRefValueBrl": "600000.00",
+        "sfhFinancedBrl": "300000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 60000000,
+        "reducedBaseBrl": 12096800,
+        "standardBaseBrl": 47903200,
+        "reducedTierTaxBrl": 60484,
+        "standardTierTaxBrl": 1437096,
+        "itbiBrl": 1497580,
+        "sfhSavingsBrl": 302420,
+        "isMunicipalRefBinding": true,
+        "isSpSfhReducedApplied": true
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "SP Municipal Ref R$600k binds but <= R$725,808 with SFH R$300k -> R$14,975.80 — taxBase=600k<=725,808 -> 604.84+14,370.96=14,975.80"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "300000.00",
+        "municipalRefValueBrl": "280000.00",
+        "sfhFinancedBrl": "100000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 30000000,
+        "reducedBaseBrl": 10000000,
+        "standardBaseBrl": 20000000,
+        "reducedTierTaxBrl": 50000,
+        "standardTierTaxBrl": 600000,
+        "itbiBrl": 650000,
+        "sfhSavingsBrl": 250000,
+        "effectiveRateBps": 217,
+        "isSpSfhReducedApplied": true
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "SP SFH financed R$100k (< R$120,968 limit) on R$300k property -> R$6,500.00 — 100k*0.5%=500 + 200k*3%=6,000 = 6,500.00"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "400000.00",
+        "municipalRefValueBrl": "350000.00",
+        "sfhFinancedBrl": "120968.00"
+      },
+      "expected": {
+        "taxBaseBrl": 40000000,
+        "reducedBaseBrl": 12096800,
+        "standardBaseBrl": 27903200,
+        "reducedTierTaxBrl": 60484,
+        "standardTierTaxBrl": 837096,
+        "itbiBrl": 897580,
+        "sfhSavingsBrl": 302420
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "SP SFH financed at exact R$120,968.00 limit on R$400k property -> R$8,975.80 — 120,968*0.5%=604.84 + 279,032*3%=8,370.96 = 8,975.80"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "400000.00",
+        "municipalRefValueBrl": "350000.00",
+        "sfhFinancedBrl": "120968.01"
+      },
+      "expected": {
+        "reducedBaseBrl": 12096800,
+        "standardBaseBrl": 27903200,
+        "itbiBrl": 897580,
+        "sfhSavingsBrl": 302420
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "SP SFH financed 1 centavo above limit R$120,968.01 -> capped at R$120,968.00 — reducedBase capped at 120,968.00"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "400000.00",
+        "municipalRefValueBrl": "350000.00",
+        "sfhFinancedBrl": "120967.99"
+      },
+      "expected": {
+        "reducedBaseBrl": 12096799,
+        "standardBaseBrl": 27903201,
+        "itbiBrl": 897580
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "SP SFH financed 1 centavo below limit R$120,967.99 -> R$8,975.80 — (12096799*50+27903201*300)/10000=897580.025->897580"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "250000.00",
+        "municipalRefValueBrl": "240000.00",
+        "sfhFinancedBrl": "50000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 25000000,
+        "reducedBaseBrl": 5000000,
+        "standardBaseBrl": 20000000,
+        "reducedTierTaxBrl": 25000,
+        "standardTierTaxBrl": 600000,
+        "itbiBrl": 625000,
+        "sfhSavingsBrl": 125000,
+        "effectiveRateBps": 250
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "SP SFH partial R$50k financing on R$250k apartment -> R$6,250.00 (2.50%) — 50k*0.5%=250 + 200k*3%=6,000 = 6,250.00"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "100000.00",
+        "municipalRefValueBrl": "90000.00",
+        "sfhFinancedBrl": "100000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 10000000,
+        "reducedBaseBrl": 10000000,
+        "standardBaseBrl": 0,
+        "reducedTierTaxBrl": 50000,
+        "standardTierTaxBrl": 0,
+        "itbiBrl": 50000,
+        "sfhSavingsBrl": 250000,
+        "effectiveRateBps": 50
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "SP 100% SFH financed R$100k property (< R$120,968) -> pure 0.5% = R$500.00 — Entire 100k within 120,968 limit -> 100k*0.5%=500.00"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "100000.00",
+        "municipalRefValueBrl": "90000.00",
+        "sfhFinancedBrl": "120000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 10000000,
+        "reducedBaseBrl": 10000000,
+        "standardBaseBrl": 0,
+        "itbiBrl": 50000,
+        "effectiveRateBps": 50
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "SP SFH financed > taxBase guard: Sale R$100k, SFH R$120k -> reducedBase clamped to R$100k — reducedBase=min(120k,120968,100k)=100k -> standardBase=0"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "350000.00",
+        "municipalRefValueBrl": "0.00",
+        "sfhFinancedBrl": "0.00"
+      },
+      "expected": {
+        "taxBaseBrl": 35000000,
+        "itbiBrl": 1050000,
+        "isMunicipalRefBinding": false
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "SP Municipal Ref R$0.00 (unprovided), Cash R$350,000 -> R$10,500.00 — max(350k,0)=350k -> 350k*3%=10,500.00"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "500000.00",
+        "municipalRefValueBrl": "500000.00",
+        "sfhFinancedBrl": "0.00"
+      },
+      "expected": {
+        "taxBaseBrl": 50000000,
+        "itbiBrl": 1500000,
+        "isMunicipalRefBinding": false
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "SP Sale == Municipal Ref R$500,000.00 -> isMunicipalRefBinding=false — Equal values do not trigger ref-binding warning"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "500000.00",
+        "municipalRefValueBrl": "500000.01",
+        "sfhFinancedBrl": "0.00"
+      },
+      "expected": {
+        "taxBaseBrl": 50000001,
+        "itbiBrl": 1500000,
+        "isMunicipalRefBinding": true
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "SP Municipal Ref 1 centavo > Sale (R$500,000.01 vs R$500,000.00) -> binding=true — 50000001*300/10000=1500000.03->1500000; ref is binding"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "RJ",
+        "salePriceBrl": "500000.00",
+        "municipalRefValueBrl": "450000.00",
+        "sfhFinancedBrl": "0.00"
+      },
+      "expected": {
+        "taxBaseBrl": 50000000,
+        "itbiBrl": 1500000,
+        "sfhSavingsBrl": 0,
+        "effectiveRateBps": 300,
+        "isSpSfhReducedApplied": false
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "RJ Cash R$500,000, ref R$450,000 -> flat 3% = R$15,000.00 — RJ 500k*3%=15,000.00"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "RJ",
+        "salePriceBrl": "500000.00",
+        "municipalRefValueBrl": "650000.00",
+        "sfhFinancedBrl": "200000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 65000000,
+        "itbiBrl": 1950000,
+        "sfhSavingsBrl": 0,
+        "totalOutlayBrl": 51950000,
+        "isMunicipalRefBinding": true,
+        "isSpSfhReducedApplied": false
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "RJ Municipal Ref R$650k > Sale R$500k, SFH R$200k -> 3% on R$650k = R$19,500.00 — RJ max(500k,650k)=650k -> 650k*3%=19,500.00"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "RJ",
+        "salePriceBrl": "200000.00",
+        "municipalRefValueBrl": "180000.00",
+        "sfhFinancedBrl": "120000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 20000000,
+        "reducedBaseBrl": 0,
+        "itbiBrl": 600000,
+        "sfhSavingsBrl": 0,
+        "effectiveRateBps": 300
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "RJ Small property R$200k with SFH R$120k -> flat 3% = R$6,000.00 (no SP 0.5% tier) — RJ applies flat 3% even on small SFH properties"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "RJ",
+        "salePriceBrl": "2500000.00",
+        "municipalRefValueBrl": "2200000.00",
+        "sfhFinancedBrl": "0.00"
+      },
+      "expected": {
+        "taxBaseBrl": 250000000,
+        "itbiBrl": 7500000,
+        "totalOutlayBrl": 257500000
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "RJ High-value property R$2,500,000, ref R$2,200,000 -> R$75,000.00 — 2,500,000*3%=75,000.00"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "3000000.00",
+        "municipalRefValueBrl": "2800000.00",
+        "sfhFinancedBrl": "500000.00"
+      },
+      "expected": {
+        "taxBaseBrl": 300000000,
+        "reducedBaseBrl": 0,
+        "itbiBrl": 9000000,
+        "isOverSpSfhCap": true,
+        "isSpSfhReducedApplied": false
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "SP Luxury property R$3,000,000 with SFH R$500k -> over cap, flat 3% = R$90,000.00 — 3M>725,808 -> flat 3%=90,000.00"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "100000.50",
+        "municipalRefValueBrl": "0.00",
+        "sfhFinancedBrl": "0.00"
+      },
+      "expected": {
+        "itbiBrl": 300002
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "HALF_UP exact .50 centavo: SP Cash R$100,000.50 -> R$3,000.015 -> R$3,000.02 — 10000050*300/10000=300001.5->300002 HALF_UP"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "100000.49",
+        "municipalRefValueBrl": "0.00",
+        "sfhFinancedBrl": "0.00"
+      },
+      "expected": {
+        "itbiBrl": 300001
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "HALF_UP below .50 centavo: SP Cash R$100,000.49 -> R$3,000.0147 -> R$3,000.01 — 10000049*300/10000=300001.47->300001 HALF_UP"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "100000.51",
+        "municipalRefValueBrl": "0.00",
+        "sfhFinancedBrl": "0.00"
+      },
+      "expected": {
+        "itbiBrl": 300002
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "HALF_UP above .50 centavo: SP Cash R$100,000.51 -> R$3,000.0153 -> R$3,000.02 — 10000051*300/10000=300001.53->300002 HALF_UP"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "200000.10",
+        "municipalRefValueBrl": "0.00",
+        "sfhFinancedBrl": "100000.10"
+      },
+      "expected": {
+        "reducedBaseBrl": 10000010,
+        "standardBaseBrl": 10000000,
+        "itbiBrl": 350000
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "HALF_UP SP SFH cents: Sale R$200,000.10, SFH R$100,000.10 -> R$3,500.00 — (10000010*50+10000000*300)/10000=350000.05->350000"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "200000.17",
+        "municipalRefValueBrl": "0.00",
+        "sfhFinancedBrl": "100000.00"
+      },
+      "expected": {
+        "reducedBaseBrl": 10000000,
+        "standardBaseBrl": 10000017,
+        "itbiBrl": 350001
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "HALF_UP SP SFH cents (.51 rounds up): Sale R$200,000.17, SFH R$100,000.00 -> R$3,500.01 — (10000000*50+10000017*300)/10000=350000.51->350001"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "500000.00",
+        "municipalRefValueBrl": "450000.00",
+        "sfhFinancedBrl": "0.01"
+      },
+      "expected": {
+        "reducedBaseBrl": 1,
+        "standardBaseBrl": 49999999,
+        "itbiBrl": 1500000,
+        "isSpSfhReducedApplied": true
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "SP SFH minimal R$0.01 financed on R$500k -> reduced tier active, rounds to R$15,000.00 — (1*50+49999999*300)/10000=1499999.975->1500000"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "1.00",
+        "municipalRefValueBrl": "0.00",
+        "sfhFinancedBrl": "0.00"
+      },
+      "expected": {
+        "taxBaseBrl": 100,
+        "itbiBrl": 3,
+        "totalOutlayBrl": 103
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "Minimal sale R$1.00, ref R$0, SP Cash -> R$0.03 — 100*300/10000=3 centavos (R$0.03)"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-01-01",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "500000.00",
+        "municipalRefValueBrl": "450000.00",
+        "sfhFinancedBrl": "300000.00"
+      },
+      "expected": {
+        "itbiBrl": 1197580,
+        "sfhSavingsBrl": 302420
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "Start-of-window evaluation date 2026-01-01 (SP SFH Case 2) — 2026-01-01 active ruleSet br-itbi-buy-2026"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "br-itbi-buy-2026",
+      "input": {
+        "city": "SP",
+        "salePriceBrl": "500000.00",
+        "municipalRefValueBrl": "450000.00",
+        "sfhFinancedBrl": "300000.00"
+      },
+      "expected": {
+        "itbiBrl": 1197580,
+        "sfhSavingsBrl": 302420
+      },
+      "sourceRefs": [
+        "https://www.prefeitura.sp.gov.br/cidade/secretarias/fazenda/servicos/itbi/"
+      ],
+      "derivation": [
+        "End-of-window evaluation date 2026-12-31 (SP SFH Case 2) — 2026-12-31 active ruleSet br-itbi-buy-2026"
+      ]
+    }
+  ]
+}
