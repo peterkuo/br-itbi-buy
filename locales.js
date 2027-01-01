@@ -92,7 +92,8 @@ const messages = {
     clearCorruptOnly: 'Limpar apenas armazenamento',
     resetInputsToo: 'Limpar e restaurar campos',
     clearFailedNotice: 'Não foi possível limpar o armazenamento do navegador.',
-    retryClear: 'Tentar novamente'
+    retryClear: 'Tentar novamente',
+    shareApp: "Compartilhar este app"
   },
   en: {
     title: 'Brazil Property ITBI Transfer Tax Calculator (2026 · SP & RJ)',
@@ -185,7 +186,8 @@ const messages = {
     clearCorruptOnly: 'Clear storage only',
     resetInputsToo: 'Clear & reset inputs',
     clearFailedNotice: 'Could not clear browser storage.',
-    retryClear: 'Retry clear'
+    retryClear: 'Retry clear',
+    shareApp: "Share this app"
   },
   'zh-TW': {
     title: '巴西買房 ITBI 過戶稅試算 (2026 · 聖保羅與里約)',
@@ -278,7 +280,8 @@ const messages = {
     clearCorruptOnly: '僅清除儲存',
     resetInputsToo: '清除並重設欄位',
     clearFailedNotice: '無法清除瀏覽器儲存資料。',
-    retryClear: '重試清除'
+    retryClear: '重試清除',
+    shareApp: "分享這個 App"
   }
 };
 
